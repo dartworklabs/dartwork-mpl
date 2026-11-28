@@ -61,7 +61,7 @@ Generic output looks like this. When the request leaves a choice open, do not sp
 - a number on every bar and point while the axis says the same, so no number stands out
 - two y axes, which invent a relationship from the choice of scales
 - rotated tick labels, where horizontal bars or a wider canvas would read flat
-- a grid, a border and markers on every point competing with the data
+- a grid, a border and markers on every point competing with the data, or a star on the key point where colour, weight or size would do
 
 The opposite failure is the empty chart: technically clean and saying nothing. Spend your one bold move on the point.
 

@@ -4,6 +4,11 @@ Entries before 0.8.0 are in the git history of this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The skill steers away from a star on the key point where colour, weight or
+  size would do.
+
 ## 0.10.2 — 2026-11-24
 
 ### Added
