@@ -7,7 +7,7 @@ for the role colours ``dc.pos`` / ``dc.neg``.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, TypeAlias
+from typing import ClassVar
 
 
 @dataclass(frozen=True)
@@ -24,4 +24,4 @@ class KoreanLocale:
     red_gains: ClassVar[bool] = True
 
 
-Locale: TypeAlias = DefaultLocale | KoreanLocale
+type Locale = DefaultLocale | KoreanLocale

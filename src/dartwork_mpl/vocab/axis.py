@@ -9,13 +9,13 @@ becomes a variant here and nowhere else.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, TypeAlias, TypeVar
+from typing import ClassVar, Literal, TypeVar
 
 T = TypeVar("T")
 
 """matplotlib's name for one axis of an Axes, as a caller writes it."""
 
-Letters: TypeAlias = Literal["x", "y", "both"]
+type Letters = Literal["x", "y", "both"]
 """matplotlib's name for one axis of an Axes, or both."""
 
 
@@ -55,7 +55,7 @@ class Y:
         return y
 
 
-Which: TypeAlias = X | Y
+type Which = X | Y
 
 
 def parse_axes(value: object) -> tuple[Which, ...]:
@@ -93,7 +93,7 @@ class Far:
     """An axis label across the plot: right of y, above x (a twin's side)."""
 
 
-AxisSide: TypeAlias = Near | Far
+type AxisSide = Near | Far
 
 
 def parse_axis_side(position: str) -> AxisSide:

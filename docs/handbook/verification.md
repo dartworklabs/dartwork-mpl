@@ -22,7 +22,7 @@ PR은 아래 게이트로 합격을 판정한다. 실행하지 않은 게이트�
 | 리포 무게 | 바이너리는 폰트 자산과 픽셀 기준 이미지에만, 크기 상한 | 전체 테스트에 포함 (`test_repo_weight.py`) | 위반 0 |
 | 지침 | skill·템플릿의 코드가 실행되고, lint에 걸리지 않고, 거기 나오는 `dm.*` 이름이 존재 | 전체 테스트에 포함 (`guide/tests/test_guidance.py`) | 통과 |
 
-CI는 job 두 개다. `lint`는 ruff, basedpyright, extras 없는 설치 확인을 돌린다. `test`는 Python 3.12에서 전체 테스트를 `--mpl`과 함께 돌린다. `develop`과 `main`의 ruleset `quality-gate`가 이 둘을 필수로 건다.
+CI는 지원 하한인 Python 3.12에서 두 job을 돌린다. `lint`는 ruff, basedpyright, extras 없는 설치 확인을 돌린다. `test`는 전체 테스트를 `--mpl`과 함께 돌린다. `develop`과 `main`의 ruleset `quality-gate`가 이 둘을 필수로 건다.
 
 > **주의**
 >
@@ -72,4 +72,4 @@ CI는 job 두 개다. `lint`는 ruff, basedpyright, extras 없는 설치 확인�
 - **기준 이미지에 결함이 박혀 있다.** 장면 20개 중 새로 추가한 6개는 당시 코드가 그리던 모양 그대로다. 축 이름이 캔버스 왼쪽에서 잘리는 한글 차트, 오른쪽에서 잘리는 선 끝 이름, 위쪽 가장자리에 붙은 그림 범례가 들어 있다. 고치면 기준 이미지를 다시 만들어야 하고, 소유자가 전후 그림을 본 뒤 한다.
 - **새 기준 이미지 6개는 macOS에서 만들었다.** `legible_korean_note`와 `legible_contour_labels`도 그렇다. Ubuntu CI에서 미세하게 달라 다시 만들어야 할 수 있다.
 - **에이전트 평가는 누가 돌려야만 돈다.** CI에 없으므로, 고친 결함이 돌아와도 평가를 다시 돌리기 전에는 보이지 않는다.
-- **Python 3.11과 3.13에서는 테스트가 돌지 않는다.** CI는 3.12만 쓴다.
+- **Python 3.13 이상에서는 정기 CI 테스트가 돌지 않는다.** CI는 지원 하한인 3.12에서 실행한다.

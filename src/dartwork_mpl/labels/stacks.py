@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import TypeAlias
 
 import numpy as np
 import numpy.typing as npt
 
 from .bar_geometry import BeyondEnd, Kind
 
-FloatArray: TypeAlias = npt.NDArray[np.float64]
+type FloatArray = npt.NDArray[np.float64]
 # Relative slack for "the same position" and "starts at the running end":
 # the caller's running sums and ours may round differently.
 REL_TOL = 1e-9

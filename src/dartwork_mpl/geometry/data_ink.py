@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING
 
 import numpy as np
 from matplotlib.collections import PathCollection, PolyCollection
@@ -40,8 +40,6 @@ if TYPE_CHECKING:
     from matplotlib.path import Path
     from matplotlib.transforms import Bbox
 
-K = TypeVar("K")
-
 
 def _overlaps(a: Bbox, b: Bbox) -> bool:
     """The boxes share some area."""
@@ -60,7 +58,7 @@ LINE_INK = 0.7
 
 
 @dataclass
-class DataInk(Generic[K]):
+class DataInk[K]:
     """The data ink of one plot, each piece under the key it was added with:
     boxes (bars, patches, texts), paths stroked at a half width (filled
     when ``True``) and discs (markers, scatter points), each with where its

@@ -28,6 +28,8 @@ you. The skill tells the agent when the two differ.
 
 ## Developing
 
+The development branch requires Python 3.12 or later.
+
 Contributors and their agents start at [`CLAUDE.md`](CLAUDE.md).
 
 ## License

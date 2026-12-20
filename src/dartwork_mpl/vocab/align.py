@@ -7,7 +7,7 @@ once; a caller's ``ha="left"`` becomes a variant here and nowhere else.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, TypeAlias
+from typing import ClassVar, Literal
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class AlignRight:
     mpl: ClassVar[Literal["right"]] = "right"
 
 
-HAlign: TypeAlias = AlignLeft | AlignCentre | AlignRight
+type HAlign = AlignLeft | AlignCentre | AlignRight
 
 
 @dataclass(frozen=True)
@@ -69,9 +69,7 @@ class VCentreBaseline:
     mpl: ClassVar[Literal["center_baseline"]] = "center_baseline"
 
 
-VAlign: TypeAlias = (
-    AlignBottom | AlignTop | VCentre | Baseline | VCentreBaseline
-)
+type VAlign = AlignBottom | AlignTop | VCentre | Baseline | VCentreBaseline
 
 
 def parse_valign(name: str) -> VAlign:

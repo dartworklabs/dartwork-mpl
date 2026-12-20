@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Literal, NewType, TypeAlias
+from typing import Literal, NewType
 
 from ..length import Length, written_zero
 from ..vocab import Box, Edge, HAlign, VAlign, Which
@@ -68,7 +68,7 @@ class HSpace:
     """A GridSpec's spacing between rows (``hspace``)."""
 
 
-Gap: TypeAlias = WSpace | HSpace
+type Gap = WSpace | HSpace
 
 
 # -- what matplotlib writes, read once ----------------------------------------
@@ -78,7 +78,7 @@ TURN_MODE: Literal["xtick"] = "xtick"
 
 
 #: A rectilinear Axes' spine, as ``ax.spines`` names it.
-Spine: TypeAlias = Literal["left", "right", "bottom", "top"]
+type Spine = Literal["left", "right", "bottom", "top"]
 FACING: Mapping[Spine, Spine] = {
     "left": "right",
     "right": "left",
@@ -139,7 +139,7 @@ class Sides:
 
 
 #: ``margin=0``: the content flush with the canvas edge.
-Flush: TypeAlias = Literal[0]
+type Flush = Literal[0]
 
 
 def parse_margin(
@@ -212,7 +212,7 @@ class ContentFacts:
     title_pad: Px
 
 
-Reserves: TypeAlias = tuple[Edge, ...]
+type Reserves = tuple[Edge, ...]
 """The canvas edge each figure artist reserves, in order."""
 
 
@@ -232,7 +232,7 @@ class Step:
 # -- fitting text once the margins hold ---------------------------------------
 
 
-Width: TypeAlias = Callable[[Line], Px]
+type Width = Callable[[Line], Px]
 """A label's drawn width (px) of any text in its font."""
 
 
