@@ -22,11 +22,27 @@ PR은 아래 게이트로 합격을 판정한다. 실행하지 않은 게이트�
 | 리포 무게 | 바이너리는 폰트 자산과 픽셀 기준 이미지에만, 크기 상한 | 전체 테스트에 포함 (`test_repo_weight.py`) | 위반 0 |
 | 지침 | skill·템플릿의 코드가 실행되고, lint에 걸리지 않고, 거기 나오는 `dm.*` 이름이 존재 | 전체 테스트에 포함 (`guide/tests/test_guidance.py`) | 통과 |
 
-CI는 지원 하한인 Python 3.12에서 두 job을 돌린다. `lint`는 ruff, basedpyright, extras 없는 설치 확인을 돌린다. `test`는 전체 테스트를 `--mpl`과 함께 돌린다. `develop`과 `main`의 ruleset `quality-gate`가 이 둘을 필수로 건다.
-
 > **주의**
 >
 > 픽셀 비교는 `--mpl` 옵션이 있을 때만 돈다. `uv run pytest`만 치면 장면을 그리기만 하고 기준 이미지와 비교하지 않는다.
+
+## Python 버전별 회귀 검사
+
+[`ci.yml`](../../.github/workflows/ci.yml)은 `develop`·`main`으로 가는 PR과 두 브랜치의 push, 매주 월요일 06:17(한국 시간) 기본 브랜치에서 `uv sync --locked`로 같은 잠금 파일을 검증한다. 두 브랜치의 `quality-gate` 필수 검사는 `lint`와 `test`다.
+
+| Python | 검사 | 실행 조건 |
+| --- | --- | --- |
+| 3.12 | `lint`에서 ruff·basedpyright와 런타임 의존성만 설치한 뒤 그리기, `test`에서 전체 테스트 | 매번 |
+| 3.14 | `compatibility`에서 대표 회귀 검사 | 매번 |
+| 3.13 | `compatibility`에서 같은 대표 회귀 검사 | push·정기 실행·`main` 대상 PR은 매번. `develop` 대상 PR은 `src/`, `tests/`, `evals/`, `skills/`, `.github/`, `pyproject.toml`, `uv.lock`, `.python-version`이 바뀔 때 |
+
+각 테스트 환경에서 `uv pip check`와 `gs --version`을 확인한다. [회귀 검사 스크립트](../../.github/scripts/regression.sh)의 `full`과 `representative`는 모두 `--mpl`로 실행하고 건너뛴 테스트가 있으면 실패한다. 대표 검사는 NumPy·pandas 날짜축의 윤일 간격과 수치, 눈금 글자, 레이아웃과 PNG 저장, 출하 색 해시와 픽셀 비교를 포함한다. 로컬에서 재현하려면 `UV_PYTHON=3.14 uv sync --locked` 후 `MPLBACKEND=Agg bash .github/scripts/regression.sh representative`를 실행한다.
+
+## 의존성 갱신
+
+[`dependencies.yml`](../../.github/workflows/dependencies.yml)은 매주 월요일 06:47(한국 시간) 기본 브랜치에서 실행하며 Actions에서 직접 실행할 수도 있다. 각 Python의 새 환경에서 `uv pip install --prerelease disallow --group dev -e .`로 선언 범위 안의 최신 호환 정식 버전을 설치한다. `uv.lock`과 `pyproject.toml`은 그대로 두고 `uv pip check`와 위 회귀 검사(3.12 전체, 3.13·3.14 대표)를 실행한다. 실패하면 해당 실행 로그와 14일간 보관하는 버전 목록·테스트 보고서·픽셀 차이를 확인한다. 3.15는 별도 job에서 wheel 설치와 import를 미리 확인하는 단계다. 이 결과만으로 지원 버전을 늘리지 않는다.
+
+[`Dependabot`](../../.github/dependabot.yml)은 매월 `uv.lock` 갱신을 한 PR로 묶어 `develop`에 제안한다. 자동 병합은 하지 않는다. 매년 Python 정식판이 나오면 기존 지원판 수명과 주요 의존성의 Python 지원 범위·wheel 제공 여부, 회귀 결과를 확인해 Python과 의존성 하한을 재검토한다. 하한 변경은 별도 PR에서 결정한다.
 
 ## 에이전트 평가는 게이트가 아니라 개발 루프다
 
@@ -72,4 +88,3 @@ CI는 지원 하한인 Python 3.12에서 두 job을 돌린다. `lint`는 ruff, b
 - **기준 이미지에 결함이 박혀 있다.** 장면 20개 중 새로 추가한 6개는 당시 코드가 그리던 모양 그대로다. 축 이름이 캔버스 왼쪽에서 잘리는 한글 차트, 오른쪽에서 잘리는 선 끝 이름, 위쪽 가장자리에 붙은 그림 범례가 들어 있다. 고치면 기준 이미지를 다시 만들어야 하고, 소유자가 전후 그림을 본 뒤 한다.
 - **새 기준 이미지 6개는 macOS에서 만들었다.** `legible_korean_note`와 `legible_contour_labels`도 그렇다. Ubuntu CI에서 미세하게 달라 다시 만들어야 할 수 있다.
 - **에이전트 평가는 누가 돌려야만 돈다.** CI에 없으므로, 고친 결함이 돌아와도 평가를 다시 돌리기 전에는 보이지 않는다.
-- **Python 3.13 이상에서는 정기 CI 테스트가 돌지 않는다.** CI는 지원 하한인 3.12에서 실행한다.
