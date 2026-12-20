@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    versioning-strategy: lockfile-only
+    groups:
+      python-dependencies:
+        patterns: ["*"]

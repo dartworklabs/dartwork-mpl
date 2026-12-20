@@ -1,0 +1,78 @@
+name: Dependency candidates
+
+on:
+  schedule:
+    - cron: "47 21 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_HTTP_TIMEOUT: "120"
+
+jobs:
+  latest:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      MPLBACKEND: Agg
+      DARTWORK_MPL_REQUIRE_GHOSTSCRIPT: "1"
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &setup-uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: false
+      - name: Install and verify Ghostscript
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ghostscript
+          gs --version
+      # uv pip resolves the project and its dev group for this interpreter
+      # without consulting or writing the universal lock.
+      - name: Resolve latest compatible stable dependencies
+        run: |
+          uv venv --python "$UV_PYTHON"
+          .venv/bin/python --version > "$RUNNER_TEMP/versions.txt"
+          uv --version >> "$RUNNER_TEMP/versions.txt"
+          uv pip install --python .venv/bin/python --prerelease disallow --group dev -e .
+          uv pip freeze --python .venv/bin/python >> "$RUNNER_TEMP/versions.txt"
+          cat "$RUNNER_TEMP/versions.txt"
+          uv pip check --python .venv/bin/python
+      - run: bash .github/scripts/regression.sh ${{ matrix.python == '3.12' && 'full' || 'representative' }}
+      - name: Check that candidate testing left the project unchanged
+        if: always()
+        run: git diff --exit-code HEAD -- pyproject.toml uv.lock
+      - name: Save versions, test report and any pixel diffs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidates-${{ matrix.python }}
+          path: |
+            ${{ runner.temp }}/versions.txt
+            ${{ runner.temp }}/tests.xml
+            ${{ runner.temp }}/mpl-results
+          retention-days: 14
+
+  preflight:
+    name: Python 3.15 wheel installation preflight
+    runs-on: ubuntu-24.04
+    env:
+      UV_PYTHON: "3.15"
+    steps:
+      - *checkout
+      - *setup-uv
+      - run: |
+          uv venv --python "$UV_PYTHON"
+          .venv/bin/python --version
+          uv build --wheel --python "$UV_PYTHON"
+          uv pip install --python .venv/bin/python --prerelease disallow --only-binary :all: dist/*.whl
+          uv pip freeze --python .venv/bin/python
+          uv pip check --python .venv/bin/python
+          .venv/bin/python -I -c 'import dartwork_mpl'
