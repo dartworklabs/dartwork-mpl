@@ -8,7 +8,7 @@ figure and keeps a gap from the panels: a :class:`Reserve`.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, TypeAlias
+from typing import ClassVar
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ class Top:
     far: ClassVar[bool] = True
 
 
-Edge: TypeAlias = Left | Right | Bottom | Top
+type Edge = Left | Right | Bottom | Top
 #: Every edge, left, right, bottom, top.
 EDGES: tuple[Edge, ...] = (Left(), Right(), Bottom(), Top())
 

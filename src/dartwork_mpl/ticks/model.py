@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import NewType, TypeAlias, assert_never
+from typing import NewType, assert_never
 
 from ..vocab import DefaultLocale, KoreanLocale, Locale
 
@@ -115,7 +115,7 @@ class DefaultUnit:
     decimals."""
 
 
-UnitRule: TypeAlias = MaxUnit | WholeUnit | FixedUnit | EachAlone | DefaultUnit
+type UnitRule = MaxUnit | WholeUnit | FixedUnit | EachAlone | DefaultUnit
 """How an axis picks its unit from a ladder."""
 
 

@@ -9,15 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from typing import (
-    ClassVar,
-    Generic,
-    Literal,
-    Protocol,
-    TypeAlias,
-    TypeVar,
-    runtime_checkable,
-)
+from typing import ClassVar, Literal, Protocol, runtime_checkable
 
 from ..colorspace import Legibility, Rgb
 from ..vocab import (
@@ -70,7 +62,7 @@ class Left:
     va: ClassVar[VAlign] = VCentre()
 
 
-Side: TypeAlias = Above | Below | Right | Left
+type Side = Above | Below | Right | Left
 """Where ``annotate_value`` puts a label from its point."""
 
 #: The sides ``annotate_value`` tries, in order.
@@ -312,18 +304,17 @@ class Items(Protocol):
         ...
 
 
-D = TypeVar("D", bound=Drawn)
-
-
 @dataclass(frozen=True)
-class Chosen(Generic[D]):
+class Chosen[D: Drawn]:
     """A drawn container and which of its bars a call labels, by index."""
 
     bars: D
     indices: frozenset[int]
 
 
-def choose_bars(request: object, drawn: Sequence[D]) -> tuple[Chosen[D], ...]:
+def choose_bars[D: Drawn](
+    request: object, drawn: Sequence[D]
+) -> tuple[Chosen[D], ...]:
     """``bars=`` read against the containers the figure drew, in order.
 
     A container chooses all its bars; a bar chooses itself and keeps the

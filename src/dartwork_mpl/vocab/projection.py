@@ -10,7 +10,7 @@ text by projecting it while it draws.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, TypeAlias
+from typing import ClassVar
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ class Curved:
     spatial: ClassVar[bool] = False
 
 
-Projection: TypeAlias = Rectilinear | ThreeD | Curved
+type Projection = Rectilinear | ThreeD | Curved
 
 
 def parse_projection(name: str) -> Projection:

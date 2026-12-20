@@ -7,9 +7,9 @@ string from matplotlib becomes a variant here and nowhere else.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, TypeAlias
+from typing import ClassVar, Literal
 
-MathMode: TypeAlias = bool | Literal["TeX"]
+type MathMode = bool | Literal["TeX"]
 """How a renderer reads a text: plain, mathtext (``True``) or TeX."""
 
 
@@ -35,7 +35,7 @@ class RightTitle:
     loc: ClassVar[Literal["right"]] = "right"
 
 
-TitleLoc: TypeAlias = CentreTitle | LeftTitle | RightTitle
+type TitleLoc = CentreTitle | LeftTitle | RightTitle
 """One of an Axes' three titles."""
 
 

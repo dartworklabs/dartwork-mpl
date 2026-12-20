@@ -8,7 +8,6 @@ prints in; the labels slice prints with it. This is the scale they share.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TypeAlias
 
 
 @dataclass(frozen=True)
@@ -21,7 +20,7 @@ class AffixedZero:
     """A value that prints as zero keeps currency and unit: ``$0``."""
 
 
-ScaleZero: TypeAlias = BareZero | AffixedZero
+type ScaleZero = BareZero | AffixedZero
 """How tick-like text prints a value that rounds to zero."""
 
 

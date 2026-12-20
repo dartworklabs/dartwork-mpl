@@ -14,7 +14,7 @@ import colorsys
 import math
 import re
 from dataclasses import dataclass
-from typing import NewType, TypeAlias, TypeVar
+from typing import NewType, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -264,18 +264,18 @@ class Ratio:
 
 
 #: Rows of encoded sRGB channels in ``[0, 1]``: one colour per pixel.
-Colours: TypeAlias = npt.NDArray[np.float64]
+type Colours = npt.NDArray[np.float64]
 
 #: One contrast ratio per pixel, as :class:`Ratio` holds one.
-Ratios: TypeAlias = npt.NDArray[np.float64]
+type Ratios = npt.NDArray[np.float64]
 
 #: Which ink pixels of a text are under the floor ratio.
-Faint: TypeAlias = npt.NDArray[np.bool_]
+type Faint = npt.NDArray[np.bool_]
 
 #: Where along a text each of its ink pixels lies, one row per pixel: how
 #: far along the direction it is written in, in windows (one window is
 #: 1.0), and the line it is on.
-Places: TypeAlias = npt.NDArray[np.float64]
+type Places = npt.NDArray[np.float64]
 
 #: Ink under this ratio on what is behind it cannot be made out (WCAG's
 #: floor for large text). ``dm.check`` reports it and ``dm.legible`` mends it.

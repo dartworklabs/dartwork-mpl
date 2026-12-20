@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import ClassVar, TypeAlias
+from typing import ClassVar
 
 import numpy as np
 
@@ -38,7 +38,7 @@ class Segment:
     centred: ClassVar[bool] = True
 
 
-Kind: TypeAlias = BeyondEnd | Segment
+type Kind = BeyondEnd | Segment
 """What a bar label labels."""
 
 
@@ -69,7 +69,7 @@ class Lower:
         return low
 
 
-Toward: TypeAlias = Higher | Lower
+type Toward = Higher | Lower
 """The way a bar grows on screen, and so the way its end label points."""
 
 

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
+import numpy.typing as npt
 from matplotlib.axes import Axes
 from matplotlib.text import Annotation, Text
 
@@ -235,7 +236,7 @@ def report_panels(fig: Figure) -> None:
 
 
 def label_axes(
-    axes: Iterable[Axes] | np.ndarray,
+    axes: Iterable[Axes] | npt.NDArray[np.generic],
     labels: list[str] | None = None,
     *,
     preset: PresetText,
@@ -243,7 +244,7 @@ def label_axes(
     """``dm.label_axes``, its letters sized by ``preset``."""
     axes = (
         list(np.asarray(axes, dtype=object).flat)
-        if isinstance(axes, np.ndarray)
+        if issubclass(type(axes), np.ndarray)
         else list(axes)
     )
     labels = _letters(len(axes)) if labels is None else labels

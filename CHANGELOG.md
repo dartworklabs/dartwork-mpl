@@ -6,6 +6,7 @@ Entries before 0.8.0 are in the git history of this file.
 
 ### Changed
 
+- The next release requires Python 3.12 or later.
 - The skill steers away from a star on the key point where colour, weight or
   size would do.
 

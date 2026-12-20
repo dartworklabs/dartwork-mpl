@@ -29,12 +29,8 @@ import logging
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Generic, TypeVar
 
 __all__ = ["EdgeCase", "Settled", "settle", "tally"]
-
-F = TypeVar("F")
-P = TypeVar("P")
 
 #: Set to a ``Counter`` to count every edge that fires; ``None`` (the default)
 #: counts nothing. Measures which edge cases real figures use.
@@ -46,7 +42,7 @@ SAID = 'applied the edge case "%s": without it, %s'
 
 
 @dataclass(frozen=True)
-class EdgeCase(Generic[F, P]):
+class EdgeCase[F, P]:
     """One special case: when it applies and how it changes the plan."""
 
     name: str
@@ -58,14 +54,14 @@ class EdgeCase(Generic[F, P]):
 
 
 @dataclass(frozen=True)
-class Settled(Generic[P]):
+class Settled[P]:
     """The final plan and the names of the edge cases that changed it."""
 
     plan: P
     fired: tuple[str, ...]
 
 
-def settle(
+def settle[F, P](
     facts: F,
     plan: P,
     edges: Sequence[EdgeCase[F, P]],
