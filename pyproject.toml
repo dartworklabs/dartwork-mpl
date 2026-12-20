@@ -1,6 +1,6 @@
 [project]
 name = "dartwork-mpl"
-version = "0.10.2"
+version = "0.11.0"
 description = "Enhanced matplotlib styling, color management, and utility library for publication-quality figures"
 readme = "README.md"
 license = "MIT"
@@ -10,14 +10,13 @@ authors = [
     { name = "Sangwon Lee", email = "lsw91.main@gmail.com" },
     { name = "Wonjun Choi", email = "wonjunn.choi@gmail.com" }
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Visualization",
@@ -128,8 +127,8 @@ markers = [
 
 [tool.ruff]
 line-length = 80
-# Python 3.11 is the supported runtime floor (``requires-python``).
-target-version = "py311"
+# Python 3.12 is the supported runtime floor (``requires-python``).
+target-version = "py312"
 # Apply the excludes above and in [tool.ruff.format] to paths a hook or an
 # editor passes explicitly, not only to files found by directory discovery.
 force-exclude = true
@@ -233,5 +232,5 @@ exclude = [
     "**/test_*.py",
     "**/conftest.py",
 ]
-pythonVersion = "3.11"
+pythonVersion = "3.12"
 typeCheckingMode = "strict"

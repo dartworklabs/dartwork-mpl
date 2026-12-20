@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     import numpy as np
+    import numpy.typing as npt
     from matplotlib.axes import Axes
     from matplotlib.container import BarContainer
     from matplotlib.figure import Figure
@@ -77,7 +78,8 @@ def annotate_value(ax: Axes, x: float, y: float, text: str) -> Text:
 
 
 def label_axes(
-    axes: Iterable[Axes] | np.ndarray, labels: list[str] | None = None
+    axes: Iterable[Axes] | npt.NDArray[np.generic],
+    labels: list[str] | None = None,
 ) -> list[Text]:
     """Panel letters (a, b, c, ...) at the top-left of each panel.
 

@@ -234,7 +234,8 @@ def _carries(halo: _Outline, px_per_pt: float) -> bool:
     hairline around them and puts nothing behind the ink."""
     side = halo.gc.get_linewidth() * px_per_pt / 2
     along = halo.transform.transform([(0.0, 0.0), (1.0, 0.0)])
-    em = FONT_SCALE * float(np.linalg.norm(along[1] - along[0]))
+    delta = np.asarray(along[1] - along[0])
+    em = FONT_SCALE * float(np.linalg.norm(delta))
     return side >= PLATE_EM * em
 
 

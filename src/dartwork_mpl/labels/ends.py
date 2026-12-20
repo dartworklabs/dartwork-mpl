@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import weakref
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import matplotlib as mpl
 import matplotlib.colors as mcolors
@@ -19,9 +19,9 @@ from .measure import backdrop, drawn_renderer, px_per_pt, readable_on
 from .model import Column
 
 if TYPE_CHECKING:
+    import numpy.typing as npt
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure
-    from matplotlib.lines import Line2D
 
 
 LOG = logging.getLogger("dartwork_mpl.labels")
@@ -91,9 +91,30 @@ def space_line_ends(fig: Figure, renderer: RendererBase) -> bool:
     return moved
 
 
-def _last_point(line: Line2D) -> tuple[float, float] | None:
-    x = np.asarray(line.convert_xunits(line.get_xdata()), dtype=float)  # pyright: ignore[reportUnknownMemberType]
-    y = np.asarray(line.convert_yunits(line.get_ydata()), dtype=float)  # pyright: ignore[reportUnknownMemberType]
+class _LineData(Protocol):
+    """Line samples and the artist's axis unit converters."""
+
+    def get_xdata(self) -> npt.ArrayLike:
+        """Return the original horizontal samples."""
+        ...
+
+    def get_ydata(self) -> npt.ArrayLike:
+        """Return the original vertical samples."""
+        ...
+
+    def convert_xunits(self, values: npt.ArrayLike, /) -> object:
+        """Convert horizontal samples to axis units."""
+        ...
+
+    def convert_yunits(self, values: npt.ArrayLike, /) -> object:
+        """Convert vertical samples to axis units."""
+        ...
+
+
+def _last_point(line: _LineData) -> tuple[float, float] | None:
+    """Find the final finite pair after converting both axes' units."""
+    x = np.asarray(line.convert_xunits(line.get_xdata()), dtype=np.float64)
+    y = np.asarray(line.convert_yunits(line.get_ydata()), dtype=np.float64)
     if x.size == 0 or x.shape != y.shape:
         return None
     finite = np.flatnonzero(np.isfinite(x) & np.isfinite(y))

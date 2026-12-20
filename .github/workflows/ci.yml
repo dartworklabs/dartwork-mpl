@@ -5,46 +5,46 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  schedule:
+    - cron: "17 21 * * 0"
 
 permissions:
   contents: read
 
-# A newer push to the same PR or branch cancels the run it supersedes.
+# Coalesce updates to one PR. Every push and scheduled run has its own queue.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # uv gives a download 30 s by default; a stalled connection ran past it.
   UV_HTTP_TIMEOUT: "120"
   UV_PYTHON: "3.12"
+  MPLBACKEND: Agg
+  DARTWORK_MPL_REQUIRE_GHOSTSCRIPT: "1"
 
 jobs:
   lint:
     runs-on: ubuntu-24.04
-    env:
-      # The type checker targets the supported floor (`pythonVersion` in
-      # pyproject.toml), so it reads the stubs the lockfile gives that floor.
-      # On 3.12 the lock picks a newer numpy whose stubs it reads differently.
-      UV_PYTHON: "3.11"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &setup-uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true
           prune-cache: true
           cache-dependency-glob: "uv.lock"
-      - run: uv sync --frozen
+          cache-suffix: locked-${{ env.UV_PYTHON }}
+      - run: uv sync --locked
       - run: uv run --no-sync ruff check
       - run: uv run --no-sync ruff format --check
       - run: uv run --no-sync basedpyright
       # A plain `pip install dartwork-mpl` (runtime dependencies only) must
       # import and draw.
       - name: Runtime-only smoke
-        env:
-          MPLBACKEND: Agg
         run: |
-          uv sync --frozen --no-dev
+          uv sync --locked --no-dev
+          uv pip check --python .venv/bin/python
           uv run --no-sync python -c "
           import matplotlib.pyplot as plt, dartwork_mpl as dm
           dm.style.use('scientific')
@@ -54,33 +54,73 @@ jobs:
           fig.savefig('/tmp/smoke.png')
           "
 
-  # The whole suite, including the two aesthetic gates: the shipped-colour
-  # digests (tests/test_shipped_colors_hash.py) and the pixel baselines
-  # (tests/visual, compared only under --mpl).
+  # Keep this required check independent of the compatibility matrix.
   test:
     runs-on: ubuntu-24.04
-    env:
-      MPLBACKEND: Agg
-      # The bar-label readability tests read the saved PDF through
-      # Ghostscript; here a missing gs fails them instead of skipping.
-      DARTWORK_MPL_REQUIRE_GHOSTSCRIPT: "1"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          enable-cache: true
-          prune-cache: true
-          cache-dependency-glob: "uv.lock"
-      - name: Install Ghostscript
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y ghostscript
-      - run: uv sync --frozen
-      - name: Run tests
-        run: uv run --no-sync pytest -q -n auto --dist worksteal --mpl --mpl-results-path="$RUNNER_TEMP/mpl-results"
-      - name: Upload pixel diffs on failure
+      - *checkout
+      - *setup-uv
+      - &ghostscript
+        name: Install and verify Ghostscript
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ghostscript
+          gs --version
+      - &install
+        name: Install locked dependencies
+        run: |
+          uv sync --locked
+          .venv/bin/python --version
+          uv pip check --python .venv/bin/python
+      - run: bash .github/scripts/regression.sh full
+      - &diffs
+        name: Upload pixel diffs on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: visual-diffs
+          name: visual-diffs-${{ env.UV_PYTHON }}
           path: ${{ runner.temp }}/mpl-results
           if-no-files-found: ignore
           retention-days: 7
+
+  versions:
+    runs-on: ubuntu-24.04
+    outputs:
+      python: ${{ steps.choose.outputs.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' && github.base_ref != 'main'
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github
+      - id: choose
+        env:
+          CHECK_PATHS: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' }}
+        run: |
+          versions='["3.13","3.14"]'
+          if [[ "$CHECK_PATHS" == true ]]; then
+            # Compare the integration tree with its base, including deleted files.
+            changed=$(git diff --no-renames --name-only HEAD^1 HEAD -- \
+              src tests evals skills pyproject.toml uv.lock .python-version .github)
+            if [[ -z "$changed" ]]; then
+              versions='["3.14"]'
+            fi
+          fi
+          echo "python=$versions" >> "$GITHUB_OUTPUT"
+
+  compatibility:
+    needs: versions
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(needs.versions.outputs.python) }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - *checkout
+      - *setup-uv
+      - *ghostscript
+      - *install
+      - run: bash .github/scripts/regression.sh representative
+      - *diffs

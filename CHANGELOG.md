@@ -2,7 +2,16 @@
 
 Entries before 0.8.0 are in the git history of this file.
 
-## [Unreleased]
+## 0.11.0 — 2026-12-20
+
+### Changed
+
+- dartwork-mpl now requires Python 3.12 or later. Python 3.11 users can
+  continue using dartwork-mpl 0.10.2.
+- The development lockfile resolves NumPy 2.5.5 and pandas 3.1.2.
+  Declared dependency ranges stay the same.
+- The skill steers away from a star on the key point where colour, weight or
+  size would do.
 
 ## 0.10.2 — 2026-11-24
 
