@@ -28,7 +28,7 @@ PR은 아래 게이트로 합격을 판정한다. 실행하지 않은 게이트�
 
 ## Python 버전별 회귀 검사
 
-[`ci.yml`](../../.github/workflows/ci.yml)은 `develop`·`main`으로 가는 PR과 두 브랜치의 push, 매주 월요일 06:17(한국 시간) 기본 브랜치에서 `uv sync --locked`로 같은 잠금 파일을 검증한다. 두 브랜치의 `quality-gate` 필수 검사는 `lint`와 `test`다.
+[`ci.yml`](../../.github/workflows/ci.yml)은 `develop`·`main`으로 가는 PR과 두 브랜치의 push, 매월 7일 06:17(한국 시간) 기본 브랜치에서 `uv sync --locked`로 같은 잠금 파일을 검증한다. 두 브랜치의 `quality-gate` 필수 검사는 `lint`와 `test`다.
 
 | Python | 검사 | 실행 조건 |
 | --- | --- | --- |
