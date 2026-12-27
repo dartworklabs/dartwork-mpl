@@ -83,38 +83,41 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Only a PR into develop has a path-dependent answer.
   versions:
+    if: github.event_name == 'pull_request' && github.base_ref == 'develop'
     runs-on: ubuntu-24.04
     outputs:
       python: ${{ steps.choose.outputs.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request' && github.base_ref != 'main'
         with:
           fetch-depth: 2
           sparse-checkout: .github
       - id: choose
-        env:
-          CHECK_PATHS: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' }}
         run: |
           versions='["3.13","3.14"]'
-          if [[ "$CHECK_PATHS" == true ]]; then
-            # Compare the integration tree with its base, including deleted files.
-            changed=$(git diff --no-renames --name-only HEAD^1 HEAD -- \
-              src tests evals skills pyproject.toml uv.lock .python-version .github)
-            if [[ -z "$changed" ]]; then
-              versions='["3.14"]'
-            fi
+          # Compare the integration tree with its base, including deleted files.
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD -- \
+            src tests evals skills pyproject.toml uv.lock .python-version .github)
+          if [[ -z "$changed" ]]; then
+            versions='["3.14"]'
           fi
           echo "python=$versions" >> "$GITHUB_OUTPUT"
 
   compatibility:
     needs: versions
+    # A skipped selector is expected everywhere but a PR into develop.
+    if: >-
+      !cancelled() && (needs.versions.result == 'success' ||
+      (needs.versions.result == 'skipped' &&
+      (github.event_name != 'pull_request' || github.base_ref != 'develop')))
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        python: ${{ fromJSON(needs.versions.outputs.python) }}
+        # No selector output means every version.
+        python: ${{ fromJSON(needs.versions.outputs.python || '["3.13","3.14"]') }}
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
