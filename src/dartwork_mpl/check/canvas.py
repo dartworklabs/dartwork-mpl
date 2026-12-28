@@ -22,6 +22,7 @@ from ..geometry import (
     follows_mark,
     line_draws_markers,
     line_draws_stroke,
+    patch_inks,
     projection,
     text_inks,
 )
@@ -60,10 +61,11 @@ def pointed_scale(ax: Axes) -> bool:
     matplotlib keeps a colorbar's drawn outline among the spines of its
     Axes, in fractions of that Axes. A triangular end puts a vertex beyond
     the bar's length and inside its width; the corners of a square end lie
-    on its sides.
+    on its sides. The end shows by the outline or by its fill, a patch of
+    the same Axes.
     """
     outline = ax.spines.get("outline")
-    if outline is None:
+    if outline is None or not any(map(patch_inks, (outline, *ax.patches))):
         return False
     at = np.asarray(outline.get_path().vertices)
     beyond = (at < 0) | (at > 1)

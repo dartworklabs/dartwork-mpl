@@ -189,6 +189,20 @@ def test_triangle_colorbar_ends_are_found_but_not_square_or_absent_ones():
     assert [f.panels for f in found] == [(5,), (6,)]  # the first two bars
 
 
+def test_a_triangle_end_is_found_by_its_fill_or_its_outline():
+    fig, (a, b, c) = plt.subplots(1, 3)
+    z, levels = np.arange(12.0).reshape(3, 4), [2, 4, 6, 8]
+    for ax, draw, outlined in (
+        (a, a.contourf, False),
+        (b, b.contour, True),
+        (c, c.contour, False),  # nothing of its ends is drawn
+    ):
+        shown = draw(z, levels, cmap="dc.blue", extend="both")
+        fig.colorbar(shown, ax=ax).outline.set_visible(outlined)
+    found = _of(dm.check(fig), "COLORBAR_TRIANGLE_ENDS")
+    assert [f.panels for f in found] == [(3,), (4,)]
+
+
 def test_an_axis_of_numbers_needs_a_name_but_not_dates_or_a_named_row():
     fig, axes = plt.subplots(1, 2, figsize=dm.figsize("15cm", "6cm"))
     days = np.arange("2026-01-01", "2026-03-01", dtype="datetime64[D]")
