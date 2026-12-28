@@ -79,7 +79,7 @@ from .model import (
     TickRow,
     TriangleEnds,
     ascii_minus_value,
-    triangle_ends,
+    draws_triangles,
 )
 from .occlusion import measure_occlusion
 
@@ -292,8 +292,14 @@ class Reader:
         return tuple(found)
 
     def triangle_ends(self) -> tuple[TriangleEnds, ...]:
-        """Drawn colorbars of the figure's mappables whose out-of-range
-        ends are triangles, once each, on the colorbar's own Axes."""
+        """Drawn colorbars whose out-of-range ends are triangles, once each,
+        on the colorbar's own Axes.
+
+        A colorbar is reached through the artist it explains
+        (``artist.colorbar``). One made for a ``ScalarMappable`` that is in
+        no Axes is not found, nor is any but the last of several colorbars
+        for one artist: no public attribute of their Axes leads to them.
+        """
         scales = {id(ax): i for i, ax in self.axes}
         found: dict[int, TriangleEnds] = {}
         for _i, ax in self.axes:
@@ -305,7 +311,7 @@ class Reader:
                     bar is None
                     or id(bar) in found
                     or id(bar.ax) not in scales
-                    or not triangle_ends(bar.extend, bar.extendrect)
+                    or not draws_triangles(bar.extend, bar.extendrect)
                 ):
                     continue
                 found[id(bar)] = TriangleEnds(

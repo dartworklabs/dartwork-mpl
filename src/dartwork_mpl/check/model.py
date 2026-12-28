@@ -269,14 +269,10 @@ class ForeignColormap:
     name: str
 
 
-#: Out-of-range ends a colorbar draws, by matplotlib's ``extend``.
-_EXTENDED_ENDS = {"neither": 0, "min": 1, "max": 1, "both": 2}
-
-
-def triangle_ends(extend: str, rect: bool) -> int:
-    """How many out-of-range ends a colorbar draws as triangles:
-    ``extend`` names the ends, ``rect`` (``extendrect``) squares them."""
-    return 0 if rect else _EXTENDED_ENDS[extend]
+def draws_triangles(extend: str, rect: bool) -> bool:
+    """Whether a colorbar points its out-of-range ends: ``extend`` names
+    the ends it draws, ``rect`` (``extendrect``) squares them."""
+    return extend != "neither" and not rect
 
 
 @dataclass(frozen=True)

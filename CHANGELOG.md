@@ -2,6 +2,16 @@
 
 Entries before 0.8.0 are in the git history of this file.
 
+## [Unreleased]
+
+### Added
+
+- `dm.check` reports `COLORBAR_TRIANGLE_ENDS`: a colorbar whose out-of-range
+  ends (`extend=` on the plot or the colorbar) are matplotlib's default
+  triangles. No rcParam or preset can change that shape, so the finding and
+  the skill name `fig.colorbar(..., extendrect=True)`, which keeps the
+  colours in square ends. Nothing drawn changes.
+
 ## 0.11.0 — 2026-12-20
 
 ### Changed
