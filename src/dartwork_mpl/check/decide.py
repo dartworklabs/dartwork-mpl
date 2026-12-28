@@ -302,14 +302,14 @@ def matplotlib_colormap(facts: Facts, found: Findings) -> Findings:
 
 
 def colorbar_triangle_ends(facts: Facts, found: Findings) -> Findings:
-    """Colorbars that point their out-of-range ends, per colorbar."""
-    for c in facts.triangle_ends:
+    """Colorbars that point the end past their scale, per colorbar."""
+    for bar in facts.triangle_ends:
         found = found.flag(
             "COLORBAR_TRIANGLE_ENDS",
-            f"Axes[{c.panel.index}]: the colorbar draws its "
-            f"extend={c.extend!r} ends as triangles",
-            handles=(c.handle,),
-            panels=(c.panel.index,),
+            f"Axes[{bar.index}]: the colorbar ends in a triangle where "
+            "values go on past its scale (extend=)",
+            handles=(bar.handle,),
+            panels=(bar.index,),
         )
     return found
 

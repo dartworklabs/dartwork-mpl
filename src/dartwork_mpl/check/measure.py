@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING, TypeVar
 import matplotlib
 import numpy as np
 from matplotlib.axes import Axes
-from matplotlib.colorizer import ColorizingArtist
 from matplotlib.inset import InsetIndicator
 from matplotlib.projections.polar import PolarAxes
 from matplotlib.text import Annotation
@@ -49,6 +48,7 @@ from .canvas import (
     bar_panel_without_x_scale,
     content_box,
     label_fit,
+    pointed_scale,
     scale_slot,
     shape_panel,
 )
@@ -77,9 +77,7 @@ from .model import (
     Text,
     TickOcclusion,
     TickRow,
-    TriangleEnds,
     ascii_minus_value,
-    draws_triangles,
 )
 from .occlusion import measure_occlusion
 
@@ -291,33 +289,9 @@ class Reader:
                     found.append(ForeignColormap(Panel(ax, i), artist, name))
         return tuple(found)
 
-    def triangle_ends(self) -> tuple[TriangleEnds, ...]:
-        """Drawn colorbars whose out-of-range ends are triangles, once each,
-        on the colorbar's own Axes.
-
-        A colorbar is reached through the artist it explains
-        (``artist.colorbar``). One made for a ``ScalarMappable`` that is in
-        no Axes is not found, nor is any but the last of several colorbars
-        for one artist: no public attribute of their Axes leads to them.
-        """
-        scales = {id(ax): i for i, ax in self.axes}
-        found: dict[int, TriangleEnds] = {}
-        for _i, ax in self.axes:
-            for artist in ax.get_children():
-                if not isinstance(artist, ColorizingArtist):
-                    continue
-                bar = artist.colorbar
-                if (
-                    bar is None
-                    or id(bar) in found
-                    or id(bar.ax) not in scales
-                    or not draws_triangles(bar.extend, bar.extendrect)
-                ):
-                    continue
-                found[id(bar)] = TriangleEnds(
-                    Panel(bar.ax, scales[id(bar.ax)]), bar, bar.extend
-                )
-        return tuple(found.values())
+    def triangle_ends(self) -> tuple[Panel, ...]:
+        """Colorbars drawn with a triangle past an end of their scale."""
+        return tuple(Panel(ax, i) for i, ax in self.axes if pointed_scale(ax))
 
     def polar_theta(self) -> tuple[PolarTheta, ...]:
         """Angle labels and disc extents, for visible full-circle polar plots."""

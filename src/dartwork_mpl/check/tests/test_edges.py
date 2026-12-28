@@ -28,7 +28,6 @@ from dartwork_mpl.check.model import (
     TickOcclusion,
     TickRow,
     TickValues,
-    TriangleEnds,
 )
 from dartwork_mpl.check.roles import (
     AxisLabel,
@@ -159,7 +158,7 @@ def test_MATPLOTLIB_COLORMAP():
 
 
 def test_COLORBAR_TRIANGLE_ENDS():
-    bar = TriangleEnds(Panel(object(), 1), object(), "both")
+    bar = Panel(object(), 1)
     (f,) = found(Facts(CANVAS, PT, triangle_ends=(bar,)))
     assert f.rule == "COLORBAR_TRIANGLE_ENDS" and f.panels == (1,)
     assert f.artists == (bar.handle,) and "extendrect=True" in f.fix

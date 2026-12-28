@@ -269,21 +269,6 @@ class ForeignColormap:
     name: str
 
 
-def draws_triangles(extend: str, rect: bool) -> bool:
-    """Whether a colorbar points its out-of-range ends: ``extend`` names
-    the ends it draws, ``rect`` (``extendrect``) squares them."""
-    return extend != "neither" and not rect
-
-
-@dataclass(frozen=True)
-class TriangleEnds:
-    """A colorbar that draws its out-of-range ends (``extend``) as triangles."""
-
-    panel: Panel
-    handle: object
-    extend: str
-
-
 @dataclass(frozen=True)
 class Frame:
     """The plot area of an Axes that fills it (a frame, an image, a
@@ -517,7 +502,7 @@ class Facts:
     boxed: tuple[Boxed, ...] = ()
     line_ends: tuple[LineEnd, ...] = ()
     colormaps: tuple[ForeignColormap, ...] = ()
-    triangle_ends: tuple[TriangleEnds, ...] = ()
+    triangle_ends: tuple[Panel, ...] = ()
 
     @property
     def touch(self) -> float:

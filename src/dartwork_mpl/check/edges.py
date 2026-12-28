@@ -259,17 +259,6 @@ EDGES: tuple[EdgeCase[Facts, Findings], ...] = (
         adjust=decide.matplotlib_colormap,
     ),
     EdgeCase(
-        name="COLORBAR_TRIANGLE_ENDS",
-        why=(
-            "contour maps drawn with extend='both' got matplotlib's pointed "
-            "ends on their colorbars, two arrowheads on an otherwise "
-            "rectangular scale"
-        ),
-        example="test_edges.py::test_COLORBAR_TRIANGLE_ENDS",
-        applies=has_triangle_ends,
-        adjust=decide.colorbar_triangle_ends,
-    ),
-    EdgeCase(
         name="MISSING_AXIS_LABEL",
         why=(
             "a scatter of engine size against fuel economy named neither "
@@ -380,5 +369,16 @@ EDGES: tuple[EdgeCase[Facts, Findings], ...] = (
         example="test_edges.py::test_CONNECTOR_SHORT",
         applies=has_line_ends,
         adjust=marks.connector_short,
+    ),
+    EdgeCase(
+        name="COLORBAR_TRIANGLE_ENDS",
+        why=(
+            "contour maps drawn with extend='both' got matplotlib's pointed "
+            "ends on their colorbars, two arrowheads on an otherwise "
+            "rectangular scale"
+        ),
+        example="test_edges.py::test_COLORBAR_TRIANGLE_ENDS",
+        applies=has_triangle_ends,
+        adjust=decide.colorbar_triangle_ends,
     ),
 )

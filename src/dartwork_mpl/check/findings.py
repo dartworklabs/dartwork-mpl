@@ -40,9 +40,7 @@ FIXES: dict[str, str] = {
     "COLORBAR_TRIANGLE_ENDS": "square the ends and keep their colours: "
     "fig.colorbar(..., extendrect=True), and let the end ticks say that "
     "values go on past them: cbar.set_ticks([60, 70, 80], "
-    "labels=['≤ 60', '70', '≥ 80']). When no value lies past the scale, drop "
-    "extend= instead: from the contourf call (a contour's colorbar ignores "
-    "its own extend=), or for other plots from fig.colorbar or the norm",
+    "labels=['≤ 60', '70', '≥ 80'])",
     "VALUE_LABEL_ON_DATA": "move the label off the line: a padding past "
     "the error bar (ax.bar_label(bars, padding=...)), or dm.annotate_value "
     "for a point on a line",
