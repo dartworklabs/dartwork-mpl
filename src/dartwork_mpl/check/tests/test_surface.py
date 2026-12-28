@@ -200,9 +200,11 @@ def test_a_triangle_end_is_found_by_its_fill_or_its_outline():
         shown = draw(z, levels, cmap="dc.blue", extend="both")
         bar = fig.colorbar(shown, ax=ax)
         bar.outline.set_visible(outlined)
-    # Marks somebody adds are not its ends: a range, a pointer beside it.
+    # Marks somebody adds are not its ends: a range, a pointer beside it, one
+    # whose data coordinates are the numbers of a tip.
     bar.ax.axhspan(3, 5)
     bar.ax.fill([1, 1, 1.4], [0.4, 0.6, 0.5], transform=bar.ax.transAxes)
+    bar.ax.fill([0.3, 0.7, 0.5], [1.5, 1.5, 1.05])
     found = _of(dm.check(fig), "COLORBAR_TRIANGLE_ENDS")
     assert [f.panels for f in found] == [(3,), (4,)]
 

@@ -62,8 +62,9 @@ def pointed_scale(ax: Axes) -> bool:
     fractions of that Axes. A triangular end puts a tip there: a vertex
     beyond the bar's length and inside its width, where a square end has
     its corners on the bar's sides. The outline draws the tip, and so does
-    the end's fill, a patch with that same vertex. Either can be hidden;
-    any other patch on the bar is a mark somebody added.
+    the end's fill, a patch with that same vertex in the same coordinates.
+    Either can be hidden; any other patch on the bar is a mark somebody
+    added.
     """
     outline = ax.spines.get("outline")
     if outline is None:
@@ -74,6 +75,7 @@ def pointed_scale(ax: Axes) -> bool:
     tips = at[(beyond & inside[:, ::-1]).any(axis=1)]
     return any(
         patch_inks(patch)
+        and patch.get_transform() == ax.transAxes
         and any(
             (patch.get_path().vertices == tip).all(axis=1).any() for tip in tips
         )
