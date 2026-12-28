@@ -261,8 +261,10 @@ plt.close(fig)
 - A twin pair may report `CROSS_AXES_OVERLAP` for its shared x ticks; that
   finding is a false positive for twins.
 - Values past the scale (`extend="both"` on `contourf`, or on the colorbar)
-  get square ends, `fig.colorbar(cs, ax=ax, extendrect=True)`: matplotlib
-  draws them as triangles otherwise (`COLORBAR_TRIANGLE_ENDS`).
+  get square ends, `cbar = fig.colorbar(cs, ax=ax, extendrect=True)`:
+  matplotlib draws them as triangles otherwise (`COLORBAR_TRIANGLE_ENDS`).
+  A square end alone reads as a little more scale, so its tick says that
+  values go on: `cbar.set_ticks([60, 70, 80], labels=["≤ 60", "70", "≥ 80"])`.
 
 ## Balance the visible figure
 

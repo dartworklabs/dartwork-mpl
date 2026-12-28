@@ -38,10 +38,11 @@ FIXES: dict[str, str] = {
     "cyclic: dc.hue, dc.halo, dc.corona. Keep a matplotlib map only when "
     "the user asked for it",
     "COLORBAR_TRIANGLE_ENDS": "square the ends and keep their colours: "
-    "fig.colorbar(..., extendrect=True); or, when no value lies past the "
-    "scale, drop extend= from the contourf call (a contour's colorbar "
-    "ignores its own extend=) or, for other plots, from fig.colorbar or "
-    "the norm",
+    "fig.colorbar(..., extendrect=True), and let the end ticks say that "
+    "values go on past them: cbar.set_ticks([60, 70, 80], "
+    "labels=['≤ 60', '70', '≥ 80']). When no value lies past the scale, drop "
+    "extend= instead: from the contourf call (a contour's colorbar ignores "
+    "its own extend=), or for other plots from fig.colorbar or the norm",
     "VALUE_LABEL_ON_DATA": "move the label off the line: a padding past "
     "the error bar (ax.bar_label(bars, padding=...)), or dm.annotate_value "
     "for a point on a line",

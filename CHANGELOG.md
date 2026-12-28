@@ -10,7 +10,8 @@ Entries before 0.8.0 are in the git history of this file.
   ends (`extend=` on the plot or the colorbar) are matplotlib's default
   triangles. No rcParam or preset can change that shape, so the finding and
   the skill name `fig.colorbar(..., extendrect=True)`, which keeps the
-  colours in square ends. Nothing drawn changes.
+  colours in square ends, and end ticks (`≤ 60`, `≥ 80`) that say values go
+  on past the scale. Nothing drawn changes.
 
 ## 0.11.0 — 2026-12-20
 
