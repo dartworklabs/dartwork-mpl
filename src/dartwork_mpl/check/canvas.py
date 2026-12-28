@@ -32,7 +32,6 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure
-    from matplotlib.patches import Patch
 
     from .model import Text
 
@@ -59,28 +58,27 @@ def scale_slot(plot: Axes, scale: Axes, fig: Figure) -> Bbox | None:
 def pointed_scale(ax: Axes) -> bool:
     """Whether ``ax`` is a colorbar that runs to a point past an end.
 
-    matplotlib draws such an end twice, both in fractions of the bar's
-    Axes: in the outline, kept among the spines, and as a filled patch.
-    Either can be hidden, so one that is drawn is enough. Other patches on
-    the bar (a marked range) are not its ends.
+    matplotlib keeps a colorbar's outline among the spines of its Axes, in
+    fractions of that Axes. A triangular end puts a tip there: a vertex
+    beyond the bar's length and inside its width, where a square end has
+    its corners on the bar's sides. The outline draws the tip, and so does
+    the end's fill, a patch with that same vertex. Either can be hidden;
+    any other patch on the bar is a mark somebody added.
     """
     outline = ax.spines.get("outline")
-    return outline is not None and any(
-        patch_inks(patch)
-        and patch.get_data_transform() == ax.transAxes
-        and points_past_an_end(patch)
-        for patch in (outline, *ax.patches)
-    )
-
-
-def points_past_an_end(patch: Patch) -> bool:
-    """Whether a shape in fractions of a bar has a tip past an end of it: a
-    vertex beyond the bar's length and inside its width. The corners of a
-    square end lie on the bar's sides."""
-    at = np.asarray(patch.get_path().vertices)
+    if outline is None:
+        return False
+    at = np.asarray(outline.get_path().vertices)
     beyond = (at < 0) | (at > 1)
     inside = (at > 0) & (at < 1)
-    return bool((beyond & inside[:, ::-1]).any())
+    tips = at[(beyond & inside[:, ::-1]).any(axis=1)]
+    return any(
+        patch_inks(patch)
+        and any(
+            (patch.get_path().vertices == tip).all(axis=1).any() for tip in tips
+        )
+        for patch in (outline, *ax.patches)
+    )
 
 
 def shape_panel(ax: Axes) -> bool:
