@@ -198,7 +198,10 @@ def test_a_triangle_end_is_found_by_its_fill_or_its_outline():
         (c, c.contour, False),  # nothing of its ends is drawn
     ):
         shown = draw(z, levels, cmap="dc.blue", extend="both")
-        fig.colorbar(shown, ax=ax).outline.set_visible(outlined)
+        bar = fig.colorbar(shown, ax=ax)
+        bar.outline.set_visible(outlined)
+    bar.ax.axhspan(3, 5)  # a marked range is not an end
+    bar.ax.fill([0.2, 0.8, 0.5], [4, 4, 5])  # nor is a pointer at a value
     found = _of(dm.check(fig), "COLORBAR_TRIANGLE_ENDS")
     assert [f.panels for f in found] == [(3,), (4,)]
 
