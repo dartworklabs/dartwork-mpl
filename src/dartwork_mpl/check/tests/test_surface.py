@@ -8,6 +8,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib.cm import ScalarMappable
 
 import dartwork_mpl as dm
 from dartwork_mpl.check import Finding, Findings
@@ -169,6 +170,37 @@ def test_a_matplotlib_colormap_is_found_but_not_a_dc_map_or_a_plain_scatter():
     found = _of(dm.check(fig), "MATPLOTLIB_COLORMAP")
     assert [f.panels for f in found] == [(0,)]
     assert "'viridis'" in found[0].message
+
+
+def test_triangle_colorbar_ends_are_found_but_not_square_or_absent_ones():
+    fig, axes = plt.subplots(1, 5, figsize=dm.figsize("17cm", "5cm"))
+    z = np.arange(12.0).reshape(3, 4)
+    loose = ScalarMappable(cmap="dc.blue")  # explains no artist of the figure
+    fig.colorbar(loose, ax=axes[0], extend="max", orientation="horizontal")
+    for ax, extend, how in zip(
+        axes[1:],
+        ("both", "both", "both", "neither"),
+        ({}, {"extendrect": True}, {"extendfrac": 0}, {}),
+        strict=True,
+    ):
+        filled = ax.contourf(z, [2, 4, 6, 8], cmap="dc.blue", extend=extend)
+        fig.colorbar(filled, ax=ax, **how)
+    found = _of(dm.check(fig), "COLORBAR_TRIANGLE_ENDS")
+    assert [f.panels for f in found] == [(5,), (6,)]  # the first two bars
+
+
+def test_a_triangle_end_is_found_by_its_fill_or_its_outline():
+    fig, (a, b, c) = plt.subplots(1, 3)
+    z, levels = np.arange(12.0).reshape(3, 4), [2, 4, 6, 8]
+    for ax, draw, outlined in (
+        (a, a.contourf, False),
+        (b, b.contour, True),
+        (c, c.contour, False),  # nothing of its ends is drawn
+    ):
+        shown = draw(z, levels, cmap="dc.blue", extend="both")
+        fig.colorbar(shown, ax=ax).outline.set_visible(outlined)
+    found = _of(dm.check(fig), "COLORBAR_TRIANGLE_ENDS")
+    assert [f.panels for f in found] == [(3,), (4,)]
 
 
 def test_an_axis_of_numbers_needs_a_name_but_not_dates_or_a_named_row():

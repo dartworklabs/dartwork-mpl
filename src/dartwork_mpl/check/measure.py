@@ -48,6 +48,7 @@ from .canvas import (
     bar_panel_without_x_scale,
     content_box,
     label_fit,
+    pointed_scale,
     scale_slot,
     shape_panel,
 )
@@ -287,6 +288,10 @@ class Reader:
                 if name in matplotlib.colormaps and not name.startswith("dc."):
                     found.append(ForeignColormap(Panel(ax, i), artist, name))
         return tuple(found)
+
+    def triangle_ends(self) -> tuple[Panel, ...]:
+        """Colorbars drawn with a triangle past an end of their scale."""
+        return tuple(Panel(ax, i) for i, ax in self.axes if pointed_scale(ax))
 
     def polar_theta(self) -> tuple[PolarTheta, ...]:
         """Angle labels and disc extents, for visible full-circle polar plots."""
@@ -727,6 +732,7 @@ def measure(fig: Figure) -> Facts:
         insets=r.attempt(lambda: r.insets(texts), (), "CROSS_AXES_OVERLAP"),
         polar_theta=r.attempt(r.polar_theta, (), "POLAR_TICK_ON_PLOT"),
         colormaps=r.attempt(r.colormaps, (), "MATPLOTLIB_COLORMAP"),
+        triangle_ends=r.attempt(r.triangle_ends, (), "COLORBAR_TRIANGLE_ENDS"),
         minus_labels=minus_labels,
         minus_tick=r.attempt(
             lambda: minus_tick(r.axes, r.text), None, "MIXED_MINUS"

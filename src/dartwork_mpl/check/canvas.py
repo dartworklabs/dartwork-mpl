@@ -22,6 +22,7 @@ from ..geometry import (
     follows_mark,
     line_draws_markers,
     line_draws_stroke,
+    patch_inks,
     projection,
     text_inks,
 )
@@ -52,6 +53,24 @@ def scale_slot(plot: Axes, scale: Axes, fig: Figure) -> Bbox | None:
     ):
         return None
     return spec.get_position(fig).transformed(fig.transFigure)
+
+
+def pointed_scale(ax: Axes) -> bool:
+    """Whether ``ax`` is a colorbar that runs to a point past an end.
+
+    matplotlib keeps a colorbar's drawn outline among the spines of its
+    Axes, in fractions of that Axes. A triangular end puts a vertex beyond
+    the bar's length and inside its width; the corners of a square end lie
+    on its sides. The end shows by the outline or by its fill, a patch of
+    the same Axes.
+    """
+    outline = ax.spines.get("outline")
+    if outline is None or not any(map(patch_inks, (outline, *ax.patches))):
+        return False
+    at = np.asarray(outline.get_path().vertices)
+    beyond = (at < 0) | (at > 1)
+    inside = (at > 0) & (at < 1)
+    return bool((beyond & inside[:, ::-1]).any())
 
 
 def shape_panel(ax: Axes) -> bool:

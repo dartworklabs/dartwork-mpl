@@ -39,6 +39,11 @@ def has_foreign_colormap(facts: Facts, found: Findings) -> bool:
     return bool(facts.colormaps)
 
 
+def has_triangle_ends(facts: Facts, found: Findings) -> bool:
+    """Any colorbar with triangular out-of-range ends."""
+    return bool(facts.triangle_ends)
+
+
 def has_empty(facts: Facts, found: Findings) -> bool:
     """Any framed Axes that draws nothing."""
     return bool(facts.empty)
@@ -364,5 +369,16 @@ EDGES: tuple[EdgeCase[Facts, Findings], ...] = (
         example="test_edges.py::test_CONNECTOR_SHORT",
         applies=has_line_ends,
         adjust=marks.connector_short,
+    ),
+    EdgeCase(
+        name="COLORBAR_TRIANGLE_ENDS",
+        why=(
+            "contour maps drawn with extend='both' got matplotlib's pointed "
+            "ends on their colorbars, two arrowheads on an otherwise "
+            "rectangular scale"
+        ),
+        example="test_edges.py::test_COLORBAR_TRIANGLE_ENDS",
+        applies=has_triangle_ends,
+        adjust=decide.colorbar_triangle_ends,
     ),
 )
