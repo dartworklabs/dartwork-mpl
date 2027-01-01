@@ -13,6 +13,11 @@ Entries before 0.8.0 are in the git history of this file.
   ends, and end ticks (`≤ 60`, `≥ 80`) that say values go on past the scale.
   Nothing drawn changes.
 
+### Changed
+
+- The package summary on PyPI is "A Matplotlib design system for coding
+  agents", the same line as https://mpl.dartwork.io.
+
 ## 0.11.0 — 2026-12-20
 
 ### Changed
