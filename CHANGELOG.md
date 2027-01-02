@@ -2,7 +2,7 @@
 
 Entries before 0.8.0 are in the git history of this file.
 
-## [Unreleased]
+## 0.11.1 — 2027-01-02
 
 ### Added
 
