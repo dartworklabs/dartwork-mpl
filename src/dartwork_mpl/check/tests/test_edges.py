@@ -157,6 +157,13 @@ def test_MATPLOTLIB_COLORMAP():
     assert f.artists == (on.handle,) and "dc." in f.fix
 
 
+def test_COLORBAR_TRIANGLE_ENDS():
+    bar = Panel(object(), 1)
+    (f,) = found(Facts(CANVAS, PT, triangle_ends=(bar,)))
+    assert f.rule == "COLORBAR_TRIANGLE_ENDS" and f.panels == (1,)
+    assert f.artists == (bar.handle,) and "extendrect=True" in f.fix
+
+
 def test_MISSING_AXIS_LABEL():
     numbers = row("1", "2", numbers=True)
     (f,) = found(Facts(CANVAS, PT, ticks=(numbers,)))

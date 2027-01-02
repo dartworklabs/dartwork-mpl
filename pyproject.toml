@@ -1,7 +1,7 @@
 [project]
 name = "dartwork-mpl"
-version = "0.11.0"
-description = "Enhanced matplotlib styling, color management, and utility library for publication-quality figures"
+version = "0.11.1"
+description = "A Matplotlib design system for coding agents"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

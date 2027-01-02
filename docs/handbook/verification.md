@@ -28,13 +28,15 @@ PR은 아래 게이트로 합격을 판정한다. 실행하지 않은 게이트�
 
 ## Python 버전별 회귀 검사
 
-[`ci.yml`](../../.github/workflows/ci.yml)은 `develop`·`main`으로 가는 PR과 두 브랜치의 push, 매주 월요일 06:17(한국 시간) 기본 브랜치에서 `uv sync --locked`로 같은 잠금 파일을 검증한다. 두 브랜치의 `quality-gate` 필수 검사는 `lint`와 `test`다.
+[`ci.yml`](../../.github/workflows/ci.yml)은 `develop`·`main`으로 가는 PR과 두 브랜치의 push, 매월 7일 06:17(한국 시간) 기본 브랜치에서 `uv sync --locked`로 같은 잠금 파일을 검증한다. 두 브랜치의 `quality-gate` 필수 검사는 `lint`와 `test`다.
 
 | Python | 검사 | 실행 조건 |
 | --- | --- | --- |
 | 3.12 | `lint`에서 ruff·basedpyright와 런타임 의존성만 설치한 뒤 그리기, `test`에서 전체 테스트 | 매번 |
 | 3.14 | `compatibility`에서 대표 회귀 검사 | 매번 |
 | 3.13 | `compatibility`에서 같은 대표 회귀 검사 | push·정기 실행·`main` 대상 PR은 매번. `develop` 대상 PR은 `src/`, `tests/`, `evals/`, `skills/`, `.github/`, `pyproject.toml`, `uv.lock`, `.python-version`이 바뀔 때 |
+
+경로를 보고 버전을 고르는 `versions` job은 `develop` 대상 PR에서만 돌고, 나머지 실행에서는 `compatibility`가 바로 3.13·3.14를 검사한다. 이 판정이 실패하거나 취소되면 `compatibility`는 돌지 않는다.
 
 각 테스트 환경에서 `uv pip check`와 `gs --version`을 확인한다. [회귀 검사 스크립트](../../.github/scripts/regression.sh)의 `full`과 `representative`는 모두 `--mpl`로 실행하고 건너뛴 테스트가 있으면 실패한다. 대표 검사는 NumPy·pandas 날짜축의 윤일 간격과 수치, 눈금 글자, 레이아웃과 PNG 저장, 출하 색 해시와 픽셀 비교를 포함한다. 로컬에서 재현하려면 `UV_PYTHON=3.14 uv sync --locked` 후 `MPLBACKEND=Agg bash .github/scripts/regression.sh representative`를 실행한다.
 

@@ -301,6 +301,19 @@ def matplotlib_colormap(facts: Facts, found: Findings) -> Findings:
     return found
 
 
+def colorbar_triangle_ends(facts: Facts, found: Findings) -> Findings:
+    """Colorbars that point the end past their scale, per colorbar."""
+    for bar in facts.triangle_ends:
+        found = found.flag(
+            "COLORBAR_TRIANGLE_ENDS",
+            f"Axes[{bar.index}]: the colorbar ends in a triangle where "
+            "values go on past its scale (extend=)",
+            handles=(bar.handle,),
+            panels=(bar.index,),
+        )
+    return found
+
+
 def reads_as_years(ticks: TickValues, axis: Which) -> bool:
     """A linear x axis whose ticks are all whole numbers within
     :data:`YEARS` (``2019, 2020, 2021``): its ticks name themselves.

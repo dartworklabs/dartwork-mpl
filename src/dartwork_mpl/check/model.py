@@ -502,6 +502,7 @@ class Facts:
     boxed: tuple[Boxed, ...] = ()
     line_ends: tuple[LineEnd, ...] = ()
     colormaps: tuple[ForeignColormap, ...] = ()
+    triangle_ends: tuple[Panel, ...] = ()
 
     @property
     def touch(self) -> float:

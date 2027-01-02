@@ -37,6 +37,10 @@ FIXES: dict[str, str] = {
     'centre: "diverging" (dc.blue_red, dc.teal_amber, dc.purple_orange ...); '
     "cyclic: dc.hue, dc.halo, dc.corona. Keep a matplotlib map only when "
     "the user asked for it",
+    "COLORBAR_TRIANGLE_ENDS": "square the ends and keep their colours: "
+    "fig.colorbar(..., extendrect=True), and let the scale's own last tick "
+    "on each such end say that values go on; for 60 to 80, extended both "
+    "ways: cbar.set_ticks([60, 70, 80], labels=['≤ 60', '70', '≥ 80'])",
     "VALUE_LABEL_ON_DATA": "move the label off the line: a padding past "
     "the error bar (ax.bar_label(bars, padding=...)), or dm.annotate_value "
     "for a point on a line",
